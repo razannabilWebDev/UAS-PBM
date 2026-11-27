@@ -65,6 +65,57 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 flutter run -d <device>
 ```
 
+## Mencoba aplikasi (untuk teman / instalasi mandiri)
+
+Aplikasi ini **tidak menyimpan backend** — teman perlu menyiapkan API PHP sendiri atau memakai tunnel dari komputer yang menjalankan backend. Cara mandiri (disarankan):
+
+### 1. Siapkan backend PHP
+
+```bash
+git clone https://github.com/razannabilWebDev/Final-Project-PBW.git
+cd Final-Project-PBW
+composer install
+```
+
+- Install **Laragon** (Apache + MySQL) dan aktifkan.
+- Letakkan folder proyek di `C:\laragon\www\groceria` (sesuaikan virtual host bila perlu).
+- Import `database/warung_kelontong.sql` ke MySQL (database `warung_kelontong`).
+- Sesuaikan koneksi di `config/koneksi.php`.
+- Buka sekali `http://localhost/groceria/api/setup.php`, lalu **hapus file `setup.php`**.
+- Akun yang tersedia dari seed: admin `admin2/admin123`, kasir `kasir2/kasir123`.
+  Akun kasir tambahan untuk uji: `teman_kasir/teman123` (dibuat via `POST /api/auth/register.php`).
+
+### 2. Buka akses dari HP (karena Apache tidak bisa diakses via localhost di HP)
+
+Jalankan tunnel (tanpa akun Cloudflare):
+
+```powershell
+& 'C:\cloudflared\cloudflared.exe' tunnel --url http://localhost:80
+```
+
+Salin URL `https://xxxx.trycloudflare.com` yang muncul. Tunnel harus tetap berjalan selama mencoba.
+
+### 3. Jalankan Flutter & isi base URL
+
+```bash
+git clone <repo-flutter-ini>
+cd groceria
+flutter pub get
+flutter run -d <device>
+```
+
+Di aplikasi: buka **Atur alamat server** (dari halaman login atau beranda), masukkan:
+
+```
+https://xxxx.trycloudflare.com/groceria/api
+```
+
+Lalu login. Catatan:
+- URL quick tunnel **berubah setiap dijalankan ulang** → update lagi di halaman Pengaturan Server.
+- Jangan pakai `localhost` di HP fisik; emulator Android bisa pakai `http://10.0.2.2/groceria/api`.
+- **Satu token aktif per user** — login di perangkat lain akan menggugurkan sesi lama. Gunakan akun berbeda jika mencoba bareng.
+- Android/iOS memblokir HTTP cleartext → gunakan HTTPS tunnel.
+
 ## Base URL & jaringan (penting di mesin ini)
 
 Wi-Fi di sini mengaktifkan **client isolation**: HP tidak bisa menghubungi IP LAN komputer meski SSID sama. Jadi `http://192.168.1.27/groceria/api` **tidak bisa** dipakai dari HP fisik.
